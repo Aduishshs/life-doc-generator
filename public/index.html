@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Life Document Generator</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:          #f0ede6;
+      --navy:        #1e2a3a;
+      --ink:         #0f1a1a;
+      --teal:        #4a9b8e;
+      --teal-light:  #6db8a8;
+      --teal-pale:   #e8f5f2;
+      --teal-glow:   rgba(74, 155, 142, 0.18);
+      --white:       #ffffff;
+      --label:       #7a8fa6;
+      --border:      rgba(221, 230, 228, 0.7);
+    }
+
+    html { height: 100%; }
+
+    body {
+      font-family: Georgia, 'Times New Roman', serif;
+      background: var(--bg);
+      color: var(--navy);
+      min-height: 100%;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* ═══════════════════════════════════════
+       BLOB BACKGROUND
+    ═══════════════════════════════════════ */
+    .blob-scene {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      background: linear-gradient(145deg, #eef0eb 0%, #f0ede6 40%, #ede8f0 100%);
+    }
+
+    .blob {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0;
+      animation: blob-float linear infinite, blob-fade ease-in-out infinite;
+      will-change: transform, border-radius, opacity;
+    }
+
+    /* Each blob gets unique size, colour, position, drift path, morph timing */
+    .blob-1 {
+      width: 520px; height: 520px;
+      background: radial-gradient(circle, rgba(74,155,142,0.55) 0%, rgba(74,155,142,0) 70%);
+      top: -10%; left: -5%;
+      animation-duration: 28s, 14s;
+      animation-delay: 0s, 0s;
+    }
+    .blob-2 {
+      width: 680px; height: 580px;
+      background: radial-gradient(circle, rgba(109,184,168,0.45) 0%, rgba(109,184,168,0) 70%);
+      top: 30%; right: -12%;
+      animation-duration: 36s, 18s;
+      animation-delay: -10s, -5s;
+    }
+    .blob-3 {
+      width: 440px; height: 500px;
+      background: radial-gradient(circle, rgba(200,180,230,0.38) 0%, rgba(200,180,230,0) 70%);
+      bottom: -8%; left: 20%;
+      animation-duration: 32s, 16s;
+      animation-delay: -6s, -8s;
+    }
+    .blob-4 {
+      width: 380px; height: 420px;
+      background: radial-gradient(circle, rgba(245,190,155,0.35) 0%, rgba(245,190,155,0) 70%);
+      top: 10%; right: 25%;
+      animation-duration: 24s, 12s;
+      animation-delay: -14s, -3s;
+    }
+    .blob-5 {
+      width: 560px; height: 480px;
+      background: radial-gradient(circle, rgba(130,190,130,0.32) 0%, rgba(130,190,130,0) 70%);
+      top: 55%; left: 5%;
+      animation-duration: 40s, 20s;
+      animation-delay: -20s, -10s;
+    }
+    .blob-6 {
+      width: 300px; height: 340px;
+      background: radial-gradient(circle, rgba(180,210,235,0.40) 0%, rgba(180,210,235,0) 70%);
+      top: 70%; right: 10%;
+      animation-duration: 22s, 11s;
+      animation-delay: -3s, -6s;
+    }
+    .blob-7 {
+      width: 460px; height: 400px;
+      background: radial-gradient(circle, rgba(240,180,200,0.28) 0%, rgba(240,180,200,0) 70%);
+      top: -5%; left: 45%;
+      animation-duration: 30s, 15s;
+      animation-delay: -18s, -2s;
+    }
+    .blob-8 {
+      width: 500px; height: 460px;
+      background: radial-gradient(circle, rgba(74,155,142,0.30) 0%, rgba(74,155,142,0) 70%);
+      bottom: 5%; right: 30%;
+      animation-duration: 34s, 17s;
+      animation-delay: -8s, -12s;
+    }
+
+    @keyframes blob-float {
+      0%   { transform: translate(0px,   0px)   scale(1)    rotate(0deg); }
+      20%  { transform: translate(40px,  -30px) scale(1.06) rotate(4deg); }
+      40%  { transform: translate(-20px, 50px)  scale(0.94) rotate(-3deg); }
+      60%  { transform: translate(60px,  20px)  scale(1.08) rotate(6deg); }
+      80%  { transform: translate(-40px, -40px) scale(0.97) rotate(-2deg); }
+      100% { transform: translate(0px,   0px)   scale(1)    rotate(0deg); }
+    }
+
+    @keyframes blob-fade {
+      0%,100% { opacity: 0.55; }
+      50%      { opacity: 0.85; }
+    }
+
+    /* Morph border-radius per blob so they look organic */
+    .blob-1 { animation-timing-function: ease-in-out, ease-in-out; border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%; }
+    .blob-2 { border-radius: 45% 55% 40% 60% / 60% 40% 55% 45%; }
+    .blob-3 { border-radius: 55% 45% 60% 40% / 40% 60% 50% 50%; }
+    .blob-4 { border-radius: 50% 50% 45% 55% / 55% 45% 60% 40%; }
+    .blob-5 { border-radius: 40% 60% 50% 50% / 60% 40% 55% 45%; }
+    .blob-6 { border-radius: 65% 35% 50% 50% / 45% 55% 40% 60%; }
+    .blob-7 { border-radius: 50% 50% 60% 40% / 40% 60% 45% 55%; }
+    .blob-8 { border-radius: 55% 45% 45% 55% / 50% 50% 60% 40%; }
+
+    /* Continuous border-radius morphing */
+    .blob-1 { animation: blob-float 28s ease-in-out infinite, blob-fade 14s ease-in-out infinite, blob-morph-1 18s ease-in-out infinite; }
+    .blob-2 { animation: blob-float 36s ease-in-out infinite, blob-fade 18s ease-in-out infinite, blob-morph-2 22s ease-in-out infinite; }
+    .blob-3 { animation: blob-float 32s ease-in-out infinite, blob-fade 16s ease-in-out infinite, blob-morph-3 20s ease-in-out infinite; }
+    .blob-4 { animation: blob-float 24s ease-in-out infinite, blob-fade 12s ease-in-out infinite, blob-morph-1 14s ease-in-out infinite; animation-delay: -14s, -3s, -7s; }
+    .blob-5 { animation: blob-float 40s ease-in-out infinite, blob-fade 20s ease-in-out infinite, blob-morph-2 26s ease-in-out infinite; animation-delay: -20s, -10s, -13s; }
+    .blob-6 { animation: blob-float 22s ease-in-out infinite, blob-fade 11s ease-in-out infinite, blob-morph-3 16s ease-in-out infinite; animation-delay: -3s, -6s, -4s; }
+    .blob-7 { animation: blob-float 30s ease-in-out infinite, blob-fade 15s ease-in-out infinite, blob-morph-1 19s ease-in-out infinite; animation-delay: -18s, -2s, -9s; }
+    .blob-8 { animation: blob-float 34s ease-in-out infinite, blob-fade 17s ease-in-out infinite, blob-morph-2 23s ease-in-out infinite; animation-delay: -8s, -12s, -11s; }
+
+    @keyframes blob-morph-1 {
+      0%,100% { border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%; }
+      33%     { border-radius: 40% 60% 45% 55% / 60% 40% 55% 45%; }
+      66%     { border-radius: 55% 45% 60% 40% / 45% 55% 40% 60%; }
+    }
+    @keyframes blob-morph-2 {
+      0%,100% { border-radius: 45% 55% 40% 60% / 60% 40% 55% 45%; }
+      33%     { border-radius: 60% 40% 55% 45% / 40% 60% 50% 50%; }
+      66%     { border-radius: 50% 50% 45% 55% / 55% 45% 40% 60%; }
+    }
+    @keyframes blob-morph-3 {
+      0%,100% { border-radius: 55% 45% 60% 40% / 40% 60% 55% 45%; }
+      33%     { border-radius: 40% 60% 50% 50% / 60% 40% 45% 55%; }
+      66%     { border-radius: 65% 35% 45% 55% / 50% 50% 60% 40%; }
+    }
+
+    /* Noise texture overlay for subtle grain */
+    .blob-scene::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    /* Everything above blobs */
+    header, .container, #loading-overlay, #entry-screen {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ═══════════════════════════════════════
+       ENTRY LOADING SCREEN
+    ═══════════════════════════════════════ */
+    #entry-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3.2rem;
+      background: linear-gradient(145deg, #1a2a38 0%, #1e2a3a 60%, #162030 100%);
+      transition: opacity 0.9s ease, visibility 0.9s ease;
+    }
+
+    #entry-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Logo mark — orbiting rings */
+    .entry-logo {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .entry-logo-core {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-light) 100%);
+      box-shadow: 0 0 30px rgba(74,155,142,0.7), 0 0 60px rgba(74,155,142,0.3);
+      animation: entry-core-pulse 2s ease-in-out infinite;
+      z-index: 2;
+    }
+
+    @keyframes entry-core-pulse {
+      0%,100% { transform: scale(1);    box-shadow: 0 0 30px rgba(74,155,142,0.7), 0 0 60px rgba(74,155,142,0.3); }
+      50%      { transform: scale(1.12); box-shadow: 0 0 45px rgba(74,155,142,0.9), 0 0 80px rgba(74,155,142,0.4); }
+    }
+
+    .entry-orbit {
+      position: absolute;
+      border-radius: 50%;
+      border: 1.5px solid rgba(74,155,142,0.35);
+      animation: entry-orbit-spin linear infinite;
+    }
+    .entry-orbit-1 { width: 50px; height: 50px; animation-duration: 4s; }
+    .entry-orbit-2 { width: 70px; height: 70px; animation-duration: 7s; animation-direction: reverse; border-color: rgba(109,184,168,0.25); }
+
+    .entry-orbit::before {
+      content: '';
+      position: absolute;
+      top: -3px; left: 50%;
+      transform: translateX(-50%);
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 8px rgba(74,155,142,0.8);
+    }
+
+    @keyframes entry-orbit-spin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+
+    /* Entry text */
+    .entry-title {
+      font-family: Georgia, serif;
+      font-size: 1.85rem;
+      font-weight: normal;
+      color: #ffffff;
+      letter-spacing: 0.06em;
+      text-align: center;
+    }
+
+    .entry-tagline {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 0.82rem;
+      color: var(--teal-light);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-align: center;
+      margin-top: 0.5rem;
+    }
+
+    /* Entry progress bar */
+    .entry-bar-wrap {
+      width: 180px;
+      height: 2px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 0;
+    }
+
+    .entry-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal), var(--teal-light));
+      border-radius: 2px;
+      animation: entry-bar-grow 2.2s ease-out forwards;
+    }
+
+    @keyframes entry-bar-grow {
+      0%   { width: 0%; }
+      60%  { width: 75%; }
+      85%  { width: 92%; }
+      100% { width: 100%; }
+    }
+
+    /* ═══════════════════════════════════════
+       HEADER
+    ═══════════════════════════════════════ */
+    header {
+      background: rgba(30, 42, 58, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--white);
+      padding: 2.2rem 2rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(74,155,142,0.15);
+    }
+
+    header h1 {
+      font-size: 2rem;
+      letter-spacing: 0.04em;
+      font-weight: normal;
+      color: #ffffff;
+    }
+
+    header p {
+      margin-top: 0.5rem;
+      font-style: italic;
+      color: var(--teal-light);
+      font-size: 1rem;
+    }
+
+    /* ═══════════════════════════════════════
+       LAYOUT & FROSTED GLASS CARDS
+    ═══════════════════════════════════════ */
+    .container {
+      max-width: 800px;
+      margin: 2.5rem auto;
+      padding: 0 1.5rem;
+    }
+
+    .form-card {
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-radius: 18px;
+      padding: 2.5rem;
+      border: 1px solid rgba(255,255,255,0.75);
+      box-shadow:
+        0 8px 32px rgba(74,155,142,0.10),
+        0 2px 8px rgba(30,42,58,0.07),
+        inset 0 1px 0 rgba(255,255,255,0.9);
+    }
+
+    .form-section {
+      margin-bottom: 1.75rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--label);
+      margin-bottom: 0.45rem;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-weight: 600;
+    }
+
+    label span.required { color: #e05c5c; }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      padding: 0.7rem 1rem;
+      font-family: Georgia, serif;
+      font-size: 0.95rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.82);
+      color: var(--ink);
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      resize: vertical;
+    }
+
+    input::placeholder, textarea::placeholder { color: #b0bec5; }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px var(--teal-glow);
+      background: rgba(255,255,255,0.98);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 0.95rem;
+      background: linear-gradient(135deg, var(--teal) 0%, var(--teal-light) 100%);
+      color: var(--white);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      border: none;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      margin-top: 0.5rem;
+      box-shadow: 0 4px 18px rgba(74,155,142,0.40), 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    button[type="submit"]:hover {
+      opacity: 0.92;
+      transform: translateY(-1px);
+      box-shadow: 0 7px 24px rgba(74,155,142,0.50);
+    }
+
+    button[type="submit"]:active { transform: translateY(0); opacity: 1; }
+
+    button[type="submit"]:disabled {
+      background: linear-gradient(135deg, #a8c7c3 0%, #b8d4cf 100%);
+      box-shadow: none;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ═══════════════════════════════════════
+       OUTPUT SECTION
+    ═══════════════════════════════════════ */
+    #output-section {
+      display: none;
+      margin-top: 2.5rem;
+    }
+
+    .output-card {
+      background: rgba(255,255,255,0.68);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-radius: 18px;
+      padding: 2.5rem 3rem;
+      border: 1px solid rgba(255,255,255,0.80);
+      box-shadow:
+        0 8px 40px rgba(74,155,142,0.12),
+        0 2px 10px rgba(30,42,58,0.07),
+        inset 0 1px 0 rgba(255,255,255,0.9);
+      line-height: 1.85;
+    }
+
+    .output-card h2 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 0.4rem;
+      margin-top: 2.2rem;
+      padding-bottom: 0.3rem;
+      border-bottom: 1.5px solid var(--teal-pale);
+    }
+
+    .output-card h2:first-child { margin-top: 0; }
+
+    .output-card h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 0.3rem;
+      margin-top: 1.4rem;
+    }
+
+    .output-card p {
+      margin-bottom: 1.1rem;
+      font-size: 1.05rem;
+      color: #344a5e;
+    }
+
+    .output-card strong { color: var(--ink); }
+
+    .output-card hr {
+      border: none;
+      border-top: 1.5px solid var(--teal-pale);
+      margin: 1.8rem 0;
+    }
+
+    .status-bar {
+      font-size: 0.82rem;
+      color: var(--teal);
+      font-style: italic;
+      letter-spacing: 0.04em;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--teal);
+      animation: pulse-dot 1.2s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse-dot {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50%      { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .copy-btn {
+      margin-top: 1.5rem;
+      padding: 0.55rem 1.3rem;
+      background: rgba(255,255,255,0.7);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 0.83rem;
+      font-weight: 500;
+      color: var(--label);
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 0.03em;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--teal);
+      color: var(--teal);
+      background: var(--teal-pale);
+    }
+
+    .error-msg {
+      background: rgba(254,242,242,0.85);
+      backdrop-filter: blur(8px);
+      border-left: 3px solid #e05c5c;
+      border-radius: 0 8px 8px 0;
+      padding: 0.8rem 1rem;
+      color: #c0392b;
+      font-size: 0.9rem;
+      margin-top: 1rem;
+      display: none;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    /* ═══════════════════════════════════════
+       GENERATE LOADING OVERLAY
+    ═══════════════════════════════════════ */
+    #loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(240, 237, 230, 0.75);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      z-index: 100;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.2rem;
+    }
+
+    #loading-overlay.visible { display: flex; }
+
+    .rings {
+      position: relative;
+      width: 90px; height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 2px solid var(--teal);
+      opacity: 0;
+      animation: ring-expand 2.4s ease-out infinite;
+    }
+
+    .ring:nth-child(1) { width: 30px; height: 30px; animation-delay: 0s; }
+    .ring:nth-child(2) { width: 30px; height: 30px; animation-delay: 0.6s; }
+    .ring:nth-child(3) { width: 30px; height: 30px; animation-delay: 1.2s; }
+    .ring:nth-child(4) { width: 30px; height: 30px; animation-delay: 1.8s; }
+
+    .ring-core {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--teal), var(--teal-light));
+      box-shadow: 0 0 18px rgba(74,155,142,0.5);
+      animation: core-pulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes ring-expand {
+      0%   { transform: scale(1);   opacity: 0.7; }
+      100% { transform: scale(3.2); opacity: 0; }
+    }
+
+    @keyframes core-pulse {
+      0%,100% { transform: scale(1);    box-shadow: 0 0 18px rgba(74,155,142,0.5); }
+      50%      { transform: scale(1.15); box-shadow: 0 0 28px rgba(74,155,142,0.7); }
+    }
+
+    .loading-message {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--ink);
+      letter-spacing: 0.02em;
+      text-align: center;
+      height: 1.6em;
+      overflow: hidden;
+      position: relative;
+      width: 300px;
+    }
+
+    .loading-message span {
+      display: block;
+      position: absolute;
+      width: 100%;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .loading-message span.active  { opacity: 1; transform: translateY(0); }
+    .loading-message span.exit    { opacity: 0; transform: translateY(-12px); }
+
+    .loading-sub {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-size: 0.8rem;
+      color: var(--label);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .loading-dots { display: flex; gap: 6px; }
+
+    .loading-dots span {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--teal);
+      animation: bounce-dot 1.2s ease-in-out infinite;
+    }
+
+    .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce-dot {
+      0%,80%,100% { transform: translateY(0);   opacity: 0.4; }
+      40%          { transform: translateY(-6px); opacity: 1; }
+    }
+
+    /* ═══════════════════════════════════════
+       SVG ILLUSTRATION ICONS
+    ═══════════════════════════════════════ */
+    #icon-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .icon-wrap {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Float variants — applied to .icon-wrap so they don't clash with hover on .icon-inner */
+    .if1 { animation: icon-float-1 var(--dur, 8s) ease-in-out infinite; }
+    .if2 { animation: icon-float-2 var(--dur, 10s) ease-in-out infinite; }
+    .if3 { animation: icon-float-3 var(--dur, 9s) ease-in-out infinite; }
+
+    @keyframes icon-float-1 {
+      0%,100% { transform: translateY(0px)   rotate(0deg); }
+      50%      { transform: translateY(-10px) rotate(4deg); }
+    }
+    @keyframes icon-float-2 {
+      0%,100% { transform: translateY(0px)   rotate(-2deg); }
+      50%      { transform: translateY(-8px)  rotate(3deg); }
+    }
+    @keyframes icon-float-3 {
+      0%,100% { transform: translateY(0px)   rotate(2deg); }
+      50%      { transform: translateY(-13px) rotate(-3deg); }
+    }
+
+    /* Inner element handles hover scale/rotate via JS + transition */
+    .icon-inner {
+      display: flex;
+      transition: transform 0.45s cubic-bezier(0.34,1.56,0.64,1), opacity 0.3s ease, filter 0.3s ease;
+      transform-origin: center center;
+    }
+
+    .icon-inner svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* ═══════════════════════════════════════
+       CARD-INTERNAL BLOBS
+    ═══════════════════════════════════════ */
+    .form-card, .output-card {
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Make sure form contents render above card blobs */
+    .form-card > *,
+    .output-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .card-blob {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform, border-radius, opacity;
+    }
+
+    .cb-teal {
+      background: radial-gradient(circle, rgba(74,155,142,0.22) 0%, rgba(74,155,142,0) 70%);
+      filter: blur(38px);
+      animation: cb-float-a 18s ease-in-out infinite, cb-morph-1 12s ease-in-out infinite, cb-fade 9s ease-in-out infinite;
+    }
+    .cb-peach {
+      background: radial-gradient(circle, rgba(245,185,145,0.20) 0%, rgba(245,185,145,0) 70%);
+      filter: blur(42px);
+      animation: cb-float-b 22s ease-in-out infinite, cb-morph-2 15s ease-in-out infinite, cb-fade 11s ease-in-out infinite;
+      animation-delay: -6s, -4s, -3s;
+    }
+    .cb-lavender {
+      background: radial-gradient(circle, rgba(190,170,225,0.18) 0%, rgba(190,170,225,0) 70%);
+      filter: blur(44px);
+      animation: cb-float-c 26s ease-in-out infinite, cb-morph-3 18s ease-in-out infinite, cb-fade 13s ease-in-out infinite;
+      animation-delay: -11s, -8s, -6s;
+    }
+    .cb-sage {
+      background: radial-gradient(circle, rgba(120,180,120,0.16) 0%, rgba(120,180,120,0) 70%);
+      filter: blur(36px);
+      animation: cb-float-a 20s ease-in-out infinite, cb-morph-1 14s ease-in-out infinite, cb-fade 10s ease-in-out infinite;
+      animation-delay: -8s, -5s, -5s;
+    }
+
+    @keyframes cb-float-a {
+      0%,100% { transform: translate(0,   0)   scale(1); }
+      25%     { transform: translate(18px, -14px) scale(1.07); }
+      50%     { transform: translate(-10px, 20px)  scale(0.95); }
+      75%     { transform: translate(22px,  8px)  scale(1.05); }
+    }
+    @keyframes cb-float-b {
+      0%,100% { transform: translate(0,   0)   scale(1); }
+      30%     { transform: translate(-20px, 12px)  scale(1.06); }
+      60%     { transform: translate(14px,  -18px) scale(0.94); }
+      80%     { transform: translate(-8px,  16px)  scale(1.04); }
+    }
+    @keyframes cb-float-c {
+      0%,100% { transform: translate(0,   0)   scale(1); }
+      20%     { transform: translate(12px,  18px)  scale(0.96); }
+      55%     { transform: translate(-18px, -10px) scale(1.08); }
+      80%     { transform: translate(8px,   12px)  scale(1.02); }
+    }
+    @keyframes cb-morph-1 {
+      0%,100% { border-radius: 60% 40% 55% 45% / 50% 60% 40% 50%; }
+      50%     { border-radius: 40% 60% 45% 55% / 60% 40% 55% 45%; }
+    }
+    @keyframes cb-morph-2 {
+      0%,100% { border-radius: 45% 55% 60% 40% / 55% 45% 40% 60%; }
+      50%     { border-radius: 60% 40% 45% 55% / 40% 60% 55% 45%; }
+    }
+    @keyframes cb-morph-3 {
+      0%,100% { border-radius: 55% 45% 40% 60% / 45% 55% 60% 40%; }
+      50%     { border-radius: 40% 60% 55% 45% / 60% 40% 45% 55%; }
+    }
+    @keyframes cb-fade {
+      0%,100% { opacity: 0.7; }
+      50%      { opacity: 1; }
+    }
+
+    /* ═══════════════════════════════════════
+       CARD FLOATING + BORDER SHIMMER
+    ═══════════════════════════════════════ */
+    .form-card {
+      animation: card-breathe 7s ease-in-out infinite, card-glow 6s ease-in-out infinite;
+    }
+
+    .output-card {
+      animation: card-breathe 8s ease-in-out infinite, card-glow 7s ease-in-out infinite;
+      animation-delay: -3s, -2s;
+    }
+
+    @keyframes card-breathe {
+      0%,100% { transform: translateY(0px); }
+      50%      { transform: translateY(-5px); }
+    }
+
+    @keyframes card-glow {
+      0%,100% {
+        box-shadow:
+          0 8px 32px rgba(74,155,142,0.10),
+          0 2px 8px rgba(30,42,58,0.07),
+          inset 0 1px 0 rgba(255,255,255,0.9),
+          0 0 0 1px rgba(255,255,255,0.75);
+      }
+      50% {
+        box-shadow:
+          0 12px 48px rgba(74,155,142,0.22),
+          0 4px 16px rgba(109,184,168,0.14),
+          inset 0 1px 0 rgba(255,255,255,0.95),
+          0 0 0 1.5px rgba(109,184,168,0.35),
+          0 0 28px rgba(74,155,142,0.10);
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── BLOB BACKGROUND ── -->
+<div class="blob-scene">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <div class="blob blob-4"></div>
+  <div class="blob blob-5"></div>
+  <div class="blob blob-6"></div>
+  <div class="blob blob-7"></div>
+  <div class="blob blob-8"></div>
+</div>
+
+<!-- ── SVG ICON LAYER ── -->
+<div id="icon-layer">
+
+  <!-- DOCUMENT / CV  ×3 -->
+  <div class="icon-wrap if1" style="left:4%;top:7%;width:38px;height:48px;color:#4a9b8e;opacity:0.22;--dur:8s">
+    <div class="icon-inner" data-spin="1">
+      <svg viewBox="0 0 40 50" fill="none"><rect x="3" y="3" width="34" height="44" rx="3" stroke="currentColor" stroke-width="2.5"/><line x1="9" y1="14" x2="31" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="9" y1="21" x2="31" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="9" y1="28" x2="31" y2="28" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="9" y1="35" x2="22" y2="35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+  <div class="icon-wrap if2" style="left:63%;top:82%;width:26px;height:33px;color:#9f8ec8;opacity:0.20;--dur:12s">
+    <div class="icon-inner" data-spin="-1">
+      <svg viewBox="0 0 40 50" fill="none"><rect x="3" y="3" width="34" height="44" rx="3" stroke="currentColor" stroke-width="2.5"/><line x1="9" y1="14" x2="31" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="9" y1="21" x2="31" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="9" y1="28" x2="31" y2="28" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="9" y1="35" x2="22" y2="35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+  <div class="icon-wrap if3" style="left:92%;top:76%;width:20px;height:25px;color:#4a9b8e;opacity:0.18;--dur:9s">
+    <div class="icon-inner" data-spin="1">
+      <svg viewBox="0 0 40 50" fill="none"><rect x="3" y="3" width="34" height="44" rx="3" stroke="currentColor" stroke-width="2.5"/><line x1="9" y1="14" x2="31" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="9" y1="21" x2="31" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="9" y1="28" x2="31" y2="28" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="9" y1="35" x2="22" y2="35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+
+  <!-- ENVELOPE ×2 -->
+  <div class="icon-wrap if2" style="left:87%;top:10%;width:32px;height:24px;color:#e09870;opacity:0.22;--dur:11s">
+    <div class="icon-inner" data-spin="-1">
+      <svg viewBox="0 0 48 36" fill="none"><rect x="3" y="3" width="42" height="30" rx="3" stroke="currentColor" stroke-width="2.5"/><polyline points="3,3 24,21 45,3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+  <div class="icon-wrap if3" style="left:34%;top:75%;width:22px;height:17px;color:#4a9b8e;opacity:0.20;--dur:8s">
+    <div class="icon-inner" data-spin="1">
+      <svg viewBox="0 0 48 36" fill="none"><rect x="3" y="3" width="42" height="30" rx="3" stroke="currentColor" stroke-width="2.5"/><polyline points="3,3 24,21 45,3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+
+  <!-- BRIEFCASE ×2 -->
+  <div class="icon-wrap if3" style="left:14%;top:37%;width:44px;height:39px;color:#78b878;opacity:0.20;--dur:9s">
+    <div class="icon-inner" data-spin="1">
+      <svg viewBox="0 0 48 42" fill="none"><rect x="4" y="14" width="40" height="26" rx="4" stroke="currentColor" stroke-width="2.5"/><path d="M16 14V11Q16 4 24 4Q32 4 32 11V14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><line x1="4" y1="27" x2="44" y2="27" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="20" y="24" width="8" height="6" rx="1" stroke="currentColor" stroke-width="1.8"/></svg>
+    </div>
+  </div>
+  <div class="icon-wrap if1" style="left:81%;top:25%;width:28px;height:25px;color:#4a9b8e;opacity:0.20;--dur:10s">
+    <div class="icon-inner" data-spin="-1">
+      <svg viewBox="0 0 48 42" fill="none"><rect x="4" y="14" width="40" height="26" rx="4" stroke="currentColor" stroke-width="2.5"/><path d="M16 14V11Q16 4 24 4Q32 4 32 11V14" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><line x1="4" y1="27" x2="44" y2="27" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><rect x="20" y="24" width="8" height="6" rx="1" stroke="currentColor" stroke-width="1.8"/></svg>
+    </div>
+  </div>
+
+  <!-- PENCIL ×2 -->
+  <div class="icon-wrap if1" style="left:91%;top:40%;width:16px;height:54px;color:#9f8ec8;opacity:0.22;--dur:7s">
+    <div class="icon-inner" data-spin="1">
+      <svg viewBox="0 0 14 52" fill="none"><rect x="3" y="10" width="8" height="30" stroke="currentColor" stroke-width="2"/><polygon points="3,10 11,10 7,2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/><polygon points="3,40 11,40 7,50" fill="currentColor"/><line x1="3" y1="36" x2="11" y2="36" stroke="currentColor" stroke-width="1.5"/><line x1="3" y1="40" x2="11" y2="40" stroke="currentColor" stroke-width="1.5"/></svg>
+    </div>
+  </div>
+  <div class="icon-wrap if2" style="left:56%;top:17%;width:18px;height:62px;color:#e09870;opacity:0.22;--dur:11s">
+    <div class="icon-inner" data-spin="-1">
+      <svg viewBox="0 0 14 52" fill="none"><rect x="3" y="10" width="8" height="30" stroke="currentColor" stroke-width="2"/><polygon points="3,10 11,10 7,2" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none"/><polygon points="3,40 11,40 7,50" fill="currentColor"/><line x1="3" y1="36" x2="11" y2="36" stroke="currentColor" stroke-width="1.5"/><line x1="3" y1="40" x2="11" y2="40" stroke="currentColor" stroke-width="1.5"/></svg>
+    </div>
+  </div>
+
+  <!-- SPARKLE ×3 -->
+  <div class="icon-wrap if2" style="left:48%;top:4%;width:28px;height:28px;color:#4a9b8e;opacity:0.26;--dur:10s">
+    <div class="icon-inner" data-spin="1">
+      <svg viewBox="0 0 40 40" fill="currentColor"><path d="M20 2 L22.5 17.5 L38 20 L22.5 22.5 L20 38 L17.5 22.5 L2 20 L17.5 17.5 Z"/><circle cx="6" cy="6" r="1.5"/><circle cx="34" cy="6" r="1.5"/><circle cx="6" cy="34" r="1.5"/><circle cx="34" cy="34" r="1.5"/></svg>
+    </div>
+  </div>
+  <div class="icon-wrap if1" style="left:21%;top:87%;width:20px;height:20px;color:#9f8ec8;opacity:0.20;--dur:7s">
+    <div class="icon-inner" data-spin="-1">
+      <svg viewBox="0 0 40 40" fill="currentColor"><path d="M20 2 L22.5 17.5 L38 20 L22.5 22.5 L20 38 L17.5 22.5 L2 20 L17.5 17.5 Z"/><circle cx="6" cy="6" r="1.5"/><circle cx="34" cy="6" r="1.5"/><circle cx="6" cy="34" r="1.5"/><circle cx="34" cy="34" r="1.5"/></svg>
+    </div>
+  </div>
+  <div class="icon-wrap if3" style="left:11%;top:50%;width:22px;height:22px;color:#78b878;opacity:0.22;--dur:8s">
+    <div class="icon-inner" data-spin="1">
+      <svg viewBox="0 0 40 40" fill="currentColor"><path d="M20 2 L22.5 17.5 L38 20 L22.5 22.5 L20 38 L17.5 22.5 L2 20 L17.5 17.5 Z"/><circle cx="6" cy="6" r="1.5"/><circle cx="34" cy="6" r="1.5"/><circle cx="6" cy="34" r="1.5"/><circle cx="34" cy="34" r="1.5"/></svg>
+    </div>
+  </div>
+
+  <!-- LINKEDIN PROFILE CARD ×2 -->
+  <div class="icon-wrap if3" style="left:77%;top:52%;width:48px;height:37px;color:#78b878;opacity:0.18;--dur:13s">
+    <div class="icon-inner" data-spin="-1">
+      <svg viewBox="0 0 52 40" fill="none"><rect x="3" y="3" width="46" height="34" rx="5" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="17" r="7" stroke="currentColor" stroke-width="2"/><path d="M3 33 Q8 25 16 25 Q24 25 29 33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="32" y1="13" x2="46" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="32" y1="20" x2="44" y2="20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="32" y1="27" x2="42" y2="27" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+  <div class="icon-wrap if1" style="left:41%;top:91%;width:32px;height:25px;color:#e09870;opacity:0.18;--dur:14s">
+    <div class="icon-inner" data-spin="1">
+      <svg viewBox="0 0 52 40" fill="none"><rect x="3" y="3" width="46" height="34" rx="5" stroke="currentColor" stroke-width="2.5"/><circle cx="16" cy="17" r="7" stroke="currentColor" stroke-width="2"/><path d="M3 33 Q8 25 16 25 Q24 25 29 33" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="32" y1="13" x2="46" y2="13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="32" y1="20" x2="44" y2="20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><line x1="32" y1="27" x2="42" y2="27" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    </div>
+  </div>
+
+  <!-- GRADUATION CAP ×2 -->
+  <div class="icon-wrap if1" style="left:7%;top:63%;width:42px;height:37px;color:#e09870;opacity:0.20;--dur:9s">
+    <div class="icon-inner" data-spin="1">
+      <svg viewBox="0 0 50 44" fill="none"><polygon points="25,4 48,16 25,28 2,16" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M11 21L11 33Q11 40 25 40Q39 40 39 33L39 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><line x1="48" y1="16" x2="48" y2="30" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="48" cy="32" r="2.5" fill="currentColor"/></svg>
+    </div>
+  </div>
+  <div class="icon-wrap if2" style="left:71%;top:68%;width:28px;height:25px;color:#78b878;opacity:0.20;--dur:11s">
+    <div class="icon-inner" data-spin="-1">
+      <svg viewBox="0 0 50 44" fill="none"><polygon points="25,4 48,16 25,28 2,16" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M11 21L11 33Q11 40 25 40Q39 40 39 33L39 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><line x1="48" y1="16" x2="48" y2="30" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="48" cy="32" r="2.5" fill="currentColor"/></svg>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── ENTRY SCREEN ── -->
+<div id="entry-screen">
+  <div class="entry-logo">
+    <div class="entry-orbit entry-orbit-2"></div>
+    <div class="entry-orbit entry-orbit-1"></div>
+    <div class="entry-logo-core"></div>
+  </div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:1.1rem">
+    <div class="entry-title">Life Document Generator</div>
+    <div class="entry-tagline">Your story, beautifully told</div>
+  </div>
+  <div class="entry-bar-wrap">
+    <div class="entry-bar-fill"></div>
+  </div>
+</div>
+
+<!-- ── GENERATE LOADING OVERLAY ── -->
+<div id="loading-overlay">
+  <div class="rings">
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring-core"></div>
+  </div>
+  <div>
+    <div class="loading-message" id="loadingMessage">
+      <span class="active">Gathering your story...</span>
+    </div>
+  </div>
+  <div class="loading-dots"><span></span><span></span><span></span></div>
+  <div class="loading-sub">Crafting your document</div>
+</div>
+
+<!-- ── HEADER ── -->
+<header>
+  <h1>Life Document Generator</h1>
+  <p>Transform a life into a story worth reading.</p>
+</header>
+
+<!-- ── MAIN CONTENT ── -->
+<div class="container">
+  <div class="form-card">
+    <!-- card-internal blobs -->
+    <div class="card-blob cb-teal"    style="width:320px;height:320px;top:-80px;left:-60px"></div>
+    <div class="card-blob cb-peach"   style="width:260px;height:260px;top:40%;right:-70px"></div>
+    <div class="card-blob cb-lavender"style="width:280px;height:280px;bottom:-60px;left:30%"></div>
+    <div class="card-blob cb-sage"    style="width:200px;height:200px;top:20%;left:55%"></div>
+    <form id="lifeForm">
+      <div class="row">
+        <div class="form-section">
+          <label>Full Name <span class="required">*</span></label>
+          <input type="text" name="name" placeholder="e.g. Eleanor Ruth Hayes" required />
+        </div>
+        <div class="form-section">
+          <label>Birth Year</label>
+          <input type="number" name="birthYear" placeholder="e.g. 1952" min="1900" max="2025" />
+        </div>
+      </div>
+
+      <div class="form-section">
+        <label>Birthplace</label>
+        <input type="text" name="birthPlace" placeholder="e.g. Savannah, Georgia, USA" />
+      </div>
+
+      <div class="form-section">
+        <label>Childhood & Early Life</label>
+        <textarea name="childhood" rows="3" placeholder="Describe their upbringing, family, early memories, formative experiences..."></textarea>
+      </div>
+
+      <div class="form-section">
+        <label>Education</label>
+        <textarea name="education" rows="2" placeholder="Schools attended, degrees, teachers who inspired them, what they studied..."></textarea>
+      </div>
+
+      <div class="form-section">
+        <label>Career & Work Life</label>
+        <textarea name="career" rows="3" placeholder="Professions, businesses, notable projects, colleagues, turning points..."></textarea>
+      </div>
+
+      <div class="form-section">
+        <label>Relationships & Family</label>
+        <textarea name="relationships" rows="3" placeholder="Partner(s), children, close friends, mentors, family dynamics..."></textarea>
+      </div>
+
+      <div class="form-section">
+        <label>Achievements & Milestones</label>
+        <textarea name="achievements" rows="2" placeholder="Awards, proud moments, things accomplished, obstacles overcome..."></textarea>
+      </div>
+
+      <div class="form-section">
+        <label>Passions & Hobbies</label>
+        <textarea name="passions" rows="2" placeholder="What lights them up? Hobbies, interests, creative pursuits..."></textarea>
+      </div>
+
+      <div class="form-section">
+        <label>Core Values & Beliefs</label>
+        <textarea name="values" rows="2" placeholder="What do they stand for? What guides their decisions and character?"></textarea>
+      </div>
+
+      <div class="form-section">
+        <label>Legacy</label>
+        <textarea name="legacy" rows="2" placeholder="How do they want to be remembered? What do they hope to leave behind?"></textarea>
+      </div>
+
+      <div class="error-msg" id="errorMsg"></div>
+
+      <button type="submit" id="submitBtn">Generate Life Document</button>
+    </form>
+  </div>
+
+  <div id="output-section">
+    <div class="status-bar" id="statusBar">
+      <div class="dot"></div>
+      <span>Writing your life document...</span>
+    </div>
+    <div class="output-card" id="outputContent">
+      <!-- card-internal blobs injected by JS after first content -->
+    </div>
+    <button class="copy-btn" id="copyBtn" onclick="copyDocument()" style="display:none">Copy as Markdown</button>
+  </div>
+</div>
+
+<script>
+  /* ── ENTRY SCREEN: dismiss after 2.5s ── */
+  window.addEventListener("load", () => {
+    setTimeout(() => {
+      document.getElementById("entry-screen").classList.add("hidden");
+    }, 2500);
+  });
+
+  /* ── GENERATE LOADING OVERLAY ── */
+  const loadingMessages = [
+    "Gathering your story...",
+    "Weaving the narrative...",
+    "Finding the right words...",
+    "Crafting your life document...",
+    "Polishing every chapter...",
+    "Adding the finishing touches...",
+    "Almost ready...",
+  ];
+
+  let loadingInterval = null;
+  let msgIndex = 0;
+
+  function showLoading() {
+    const overlay = document.getElementById("loading-overlay");
+    const msgEl   = document.getElementById("loadingMessage");
+    overlay.classList.add("visible");
+
+    msgEl.innerHTML = `<span class="active">${loadingMessages[0]}</span>`;
+    msgIndex = 0;
+
+    loadingInterval = setInterval(() => {
+      const current = msgEl.querySelector("span.active");
+      if (current) {
+        current.classList.remove("active");
+        current.classList.add("exit");
+        setTimeout(() => current.remove(), 500);
+      }
+      msgIndex = (msgIndex + 1) % loadingMessages.length;
+      const next = document.createElement("span");
+      next.textContent = loadingMessages[msgIndex];
+      msgEl.appendChild(next);
+      void next.offsetWidth;
+      next.classList.add("active");
+    }, 2200);
+  }
+
+  function hideLoading() {
+    clearInterval(loadingInterval);
+    loadingInterval = null;
+    document.getElementById("loading-overlay").classList.remove("visible");
+  }
+
+  /* ── MARKDOWN RENDERER ── */
+  let rawMarkdown = "";
+
+  function renderMarkdown(md) {
+    return md
+      .replace(/^### (.+)$/gm, "<h3>$1</h3>")
+      .replace(/^## (.+)$/gm,  "<h2>$1</h2>")
+      .replace(/^# (.+)$/gm,   "<h2>$1</h2>")
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*(.+?)\*/g,     "<em>$1</em>")
+      .replace(/^---$/gm,        "<hr>")
+      .replace(/\n{2,}/g,        "</p><p>")
+      .replace(/^(.)/gm, m => m)
+      .replace(/^<\/p><p>(<h[23]>)/, "$1")
+      .replace(/(<\/h[23]>)<\/p><p>/g, "$1");
+  }
+
+  /* ── FORM SUBMIT ── */
+  document.getElementById("lifeForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const form          = e.target;
+    const submitBtn     = document.getElementById("submitBtn");
+    const errorMsg      = document.getElementById("errorMsg");
+    const outputSection = document.getElementById("output-section");
+    const outputContent = document.getElementById("outputContent");
+    const statusBar     = document.getElementById("statusBar");
+    const copyBtn       = document.getElementById("copyBtn");
+
+    const data = {};
+    new FormData(form).forEach((v, k) => { if (v.trim()) data[k] = v.trim(); });
+
+    errorMsg.style.display   = "none";
+    submitBtn.disabled        = true;
+    submitBtn.textContent     = "Generating...";
+    outputSection.style.display = "none";
+    outputContent.innerHTML   = "";
+    statusBar.style.display   = "flex";
+    copyBtn.style.display     = "none";
+    rawMarkdown               = "";
+
+    showLoading();
+
+    try {
+      const response = await fetch("/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+
+      const reader  = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer    = "";
+      let firstChunk = true;
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop();
+
+        for (const line of lines) {
+          if (!line.startsWith("data: ")) continue;
+          try {
+            const payload = JSON.parse(line.slice(6));
+            if (payload.error) {
+              hideLoading();
+              errorMsg.textContent  = payload.error;
+              errorMsg.style.display = "block";
+            } else if (payload.text) {
+              if (firstChunk) {
+                hideLoading();
+                outputSection.style.display = "block";
+                // Inject blobs into output card
+                outputContent.insertAdjacentHTML("afterbegin",
+                  `<div class="card-blob cb-teal"     style="width:300px;height:300px;top:-70px;right:-50px;z-index:0"></div>` +
+                  `<div class="card-blob cb-lavender"  style="width:240px;height:240px;bottom:-50px;left:-40px;z-index:0"></div>` +
+                  `<div class="card-blob cb-peach"     style="width:220px;height:220px;top:45%;left:60%;z-index:0"></div>` +
+                  `<div class="card-blob cb-sage"      style="width:200px;height:200px;top:10%;left:20%;z-index:0"></div>`
+                );
+                outputContent.scrollIntoView({ behavior: "smooth", block: "start" });
+                firstChunk = false;
+              }
+              rawMarkdown += payload.text;
+              outputContent.innerHTML = "<p>" + renderMarkdown(rawMarkdown) + "</p>";
+            } else if (payload.done) {
+              hideLoading();
+              statusBar.style.display = "none";
+              copyBtn.style.display   = "inline-block";
+            }
+          } catch {}
+        }
+      }
+    } catch (err) {
+      hideLoading();
+      errorMsg.textContent   = "Connection error. Is the server running?";
+      errorMsg.style.display = "block";
+    } finally {
+      submitBtn.disabled    = false;
+      submitBtn.textContent = "Generate Life Document";
+      statusBar.style.display = "none";
+    }
+  });
+
+  /* ── ICON MOUSE PROXIMITY INTERACTION ── */
+  (function () {
+    const RADIUS   = 160;   // px — interaction zone
+    const MAX_SCALE = 0.38; // extra scale at closest point
+    const MAX_ROT   = 24;   // degrees at closest point
+    const MAX_LIFT  = 10;   // px Y lift at closest point
+
+    let mx = -9999, my = -9999;
+
+    window.addEventListener("mousemove", e => { mx = e.clientX; my = e.clientY; });
+
+    function tick() {
+      document.querySelectorAll(".icon-inner").forEach(el => {
+        const wrap = el.closest(".icon-wrap");
+        const r    = wrap.getBoundingClientRect();
+        const cx   = r.left + r.width  / 2;
+        const cy   = r.top  + r.height / 2;
+        const dx   = mx - cx, dy = my - cy;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const t    = Math.max(0, 1 - dist / RADIUS); // 0→1 proximity
+        const eased = t * t * (3 - 2 * t);           // smoothstep
+
+        const spinDir = el.dataset.spin === "-1" ? -1 : 1;
+        const scale   = 1 + eased * MAX_SCALE;
+        const rotate  = eased * MAX_ROT * spinDir;
+        const lift    = -eased * MAX_LIFT;
+        const glow    = eased > 0.05
+          ? `drop-shadow(0 4px 10px currentColor)`
+          : "none";
+
+        el.style.transform = `scale(${scale}) translateY(${lift}px) rotate(${rotate}deg)`;
+        el.style.filter    = glow;
+
+        // Boost opacity on hover
+        const baseOpacity = parseFloat(wrap.style.opacity) || 0.20;
+        wrap.style.opacity = baseOpacity + eased * 0.30;
+      });
+      requestAnimationFrame(tick);
+    }
+    tick();
+  })();
+
+  function copyDocument() {
+    navigator.clipboard.writeText(rawMarkdown).then(() => {
+      const btn = document.getElementById("copyBtn");
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = "Copy as Markdown", 2000);
+    });
+  }
+</script>
+</body>
+</html>
